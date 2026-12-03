@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}} | FINTOS 도서관</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="alternate" type="application/json" href="index.json">
+</head>
+<body>
+  <a class="skip" href="#content">본문으로 이동</a>
+  <header class="shell top site-header">
+    <a class="brand" href="../../../"><img src="../../../assets/fintos-logo.webp" width="540" height="138" alt="FINTOS 홈"></a>
+    <nav aria-label="주요 메뉴">
+      <a href="../../../journal/">연구 보관함</a>
+      <a href="../../">도서관</a>
+    </nav>
+  </header>
+  <main id="content" tabindex="-1" class="shell archive">
+    <p><a href="../../#labels">모든 라벨 보기</a></p>
+    <h1>{{TITLE}}</h1>
+    <p class="lead">{{PURPOSE}}</p>
+    <p class="post-meta">{{COUNT}}편 · <a href="index.json">이 라벨의 문헌 목록(JSON)</a></p>
+    <div class="journal-year">
+      <!-- label-papers:start -->
+      <!-- label-papers:end -->
+    </div>
+  </main>
+  <footer class="shell top footer"><span>FINTOS</span><a href="../../#labels">도서관 라벨</a></footer>
+</body>
+</html>
