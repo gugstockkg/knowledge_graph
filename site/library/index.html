@@ -31,6 +31,7 @@
       <a href="#guide">읽기 안내</a>
       <a href="#catalog">문헌 인덱스</a>
       <a href="#sources">공개 데이터와 재현 자료</a>
+      <a href="#intraday-sources">단타 연구와 시장 자료</a>
     </nav>
 
     <section class="chapter" id="guide" aria-labelledby="guide-title">
@@ -39,6 +40,7 @@
         <p><strong>우선 읽기(P1)</strong>는 비교 기준과 핵심 전략, <strong>확장 읽기(P2)</strong>는 개별 팩터와 추가 검증, <strong>심화 읽기(P3)</strong>는 고급 모형에 해당합니다. 우선순위는 FINTOS 실험과의 연결성과 국내·미국 시장에서의 재현 가능성을 고려했습니다.</p>
         <p>먼저 동일비중과 매수 후 보유를 기준으로 익히고, 상대 모멘텀·시계열 추세·리밸런싱의 차이를 살펴보세요. 가치·수익성·발생액을 비교할 때는 과거 종목군, 상장폐지, 재무제표의 실제 공개 시점을 함께 확인해야 합니다.</p>
         <p>금융 지식그래프 문헌은 공시·그래프 구축, 관계 기반 주가 예측, 금융 GraphRAG, 예측·그래프 방법론으로 나뉩니다.</p>
+        <p>장중 전략, 틱·호가·장중 체결, 단타 성과 검증, 교재와 대회 기록은 <a href="../journal/2026-12-04-intraday-trading-research/">국내 단타 전략 연구글</a>과 함께 읽을 수 있습니다.</p>
         <p>상세 요약마다 검토한 자료와 근거 범위를 표시했습니다. 주요 결과는 저자가 보고한 내용이며, FINTOS 인사이트는 후속 검증에 적용할 아이디어입니다.</p>
       </div>
     </section>
@@ -84,6 +86,19 @@
         <li><a href="https://www.aqr.com/Insights/Datasets/An-Academic-Quality-Data-Library-for-Practitioners"><span class="artifact-text"><strong>AQR Data Library</strong><span>추세·가치·모멘텀·저베타 연구의 시계열 자료</span></span><span class="format">데이터</span></a></li>
         <li><a href="https://github.com/OpenSourceAP/CrossSection"><span class="artifact-text"><strong>Open Source Cross-Sectional Asset Pricing</strong><span>Chen·Zimmermann의 횡단면 수익률 예측 변수 재현 코드</span></span><span class="format">코드</span></a></li>
         <li><a href="https://github.com/bkelly-lab/ReplicationCrisis"><span class="artifact-text"><strong>Is There a Replication Crisis in Finance?</strong><span>Jensen·Kelly·Pedersen의 국제 팩터 재현 코드</span></span><span class="format">코드</span></a></li>
+      </ul>
+    </section>
+    <section class="chapter" id="intraday-sources" aria-labelledby="intraday-sources-title">
+      <h2 id="intraday-sources-title">단타 연구와 시장 자료</h2>
+      <p>주문과 체결을 모의하려면 시장별 세션, 호가 단위, 분봉 보관 범위와 공시의 가용 시각을 확인해야 합니다.</p>
+      <ul class="index">
+        <li><a href="https://global.krx.co.kr/contents/GLB/01/0109/0109000000/guide_to_trading_in_the_korean_stock_market.pdf"><span class="artifact-text"><strong>KRX 주식 매매 안내</strong><span>연속매매, 단일가, 거래중단과 변동성완화장치의 적용</span></span><span class="format">PDF</span></a></li>
+        <li><a href="https://data.krx.co.kr/inc/datasale/Market%20Data%20Product%20Brochure.pdf"><span class="artifact-text"><strong>KRX 실시간 시장정보 상품</strong><span>체결·호가 등 원천 데이터 상품과 제공 방식</span></span><span class="format">PDF</span></a></li>
+        <li><a href="https://github.com/koreainvestment/open-trading-api/blob/main/examples_llm/domestic_stock/inquire_time_dailychartprice/inquire_time_dailychartprice.py"><span class="artifact-text"><strong>한국투자증권 과거 분봉</strong><span>과거 조회의 종목·시장·날짜 입력값과 응답 범위</span></span><span class="format">API</span></a></li>
+        <li><a href="https://github.com/koreainvestment/open-trading-api/blob/main/examples_user/domestic_stock/domestic_stock_functions_ws.py"><span class="artifact-text"><strong>한국투자증권 실시간 체결·호가</strong><span>주문 리플레이를 위한 국내 시세 구독 예제</span></span><span class="format">API</span></a></li>
+        <li><a href="https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&amp;apiId=2019001"><span class="artifact-text"><strong>OpenDART 공시검색</strong><span>접수일의 형식과 공시 식별 필드</span></span><span class="format">API</span></a></li>
+        <li><a href="https://www.nextrade.co.kr/marketOverview/content.do"><span class="artifact-text"><strong>NXT 운영 세션</strong><span>거래 시장을 구분할 때 확인할 거래시간과 시장 제도</span></span><span class="format">문서</span></a></li>
+        <li><a href="https://www.bollingerbands.com/bollinger-bands"><span class="artifact-text"><strong>볼린저 밴드 저자 설명</strong><span>가격의 상대적 위치와 밴드 폭의 정의</span></span><span class="format">문서</span></a></li>
       </ul>
     </section>
   </main>
