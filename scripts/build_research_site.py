@@ -1,5 +1,8 @@
 """Build the static research index from journal headings and metadata."""
 import argparse
+import json
+import re
+from collections import defaultdict
 from csv import DictReader
 from datetime import date, datetime
 from html import escape
@@ -137,32 +140,16 @@ def render_library(source):
             if url.scheme != "https" or not url.hostname or url.username or url.password:
                 raise ValueError(f"Invalid {field} for {paper_id}")
 
-        fields = {key: escape(value) for key, value in paper.items()}
-        bibliographic = " · ".join(fields[key] for key in ("authors", "venue") if fields[key])
-        pdf_link = f' · <a href="{fields["pdf_source"]}">공개 PDF</a>' if fields["pdf_source"] else ""
-        review_sections = "".join(
-            f'              <dt>{label}</dt><dd>{fields[key]}</dd>\n'
-            for key, label in REVIEW_SECTIONS.items()
-        )
-        groups[paper["priority"]].append(
-            '        <article class="journal-entry" data-entry '
-            f'data-category="{fields["topic"]}" data-year="{fields["year"]}">\n'
-            f'          <p class="journal-meta"><span>{fields["topic"]}</span>'
-            f'<time datetime="{fields["year"]}">{fields["year"]}</time> · '
-            f'{rank}순위 · {fields["id"]} · {fields["priority"]}</p>\n'
-            f'          <h3><a href="{fields["primary_source"]}">{fields["title"]}</a></h3>\n'
-            f'          <p class="journal-meta">{bibliographic}{pdf_link}</p>\n'
-            f'          <p class="journal-summary">{fields["summary"]}</p>\n'
-            '          <details class="paper-review">\n'
-            '            <summary>상세 요약</summary>\n'
-            '            <dl>\n'
-            f'{review_sections}'
-            '            </dl>\n'
-            f'            <p class="journal-meta">검토 근거 · {fields["basis"]} · '
-            f'<a href="{fields["source"]}">검토 자료</a></p>\n'
-            '          </details>\n'
-            '        </article>'
-        )
+    labels = read_library_labels(source, papers)
+    labels_by_paper = defaultdict(list)
+    for label in labels:
+        for paper in label["records"]:
+            labels_by_paper[paper["id"]].append(label)
+    missing = paper_ids - labels_by_paper.keys()
+    if missing:
+        raise ValueError(f"Papers without library labels: {', '.join(sorted(missing))}")
+    for paper in papers:
+        groups[paper["priority"]].append(paper_article(paper, labels_by_paper[paper["id"]], "labels/"))
 
     template = (source / "library/index.html").read_text(encoding="utf-8")
     topics = sorted({paper["topic"] for paper in papers})
@@ -178,13 +165,128 @@ def render_library(source):
         f'            <option value="{year}">{year}년</option>'
         for year in sorted({int(paper["year"]) for paper in papers}, reverse=True)
     ))
-    return replace(template, "library-catalog", "\n".join(
+    template = replace(template, "library-labels", label_links(labels))
+    catalog = replace(template, "library-catalog", "\n".join(
         f'      <section class="journal-year" data-group aria-labelledby="reading-{priority}">\n'
         f'        <h2 id="reading-{priority}">{READING_PRIORITIES[priority]}</h2>\n'
         + "\n".join(articles)
         + "\n      </section>"
         for priority, articles in groups.items() if articles
     ))
+
+    return catalog, labels, labels_by_paper
+
+
+def read_library_labels(source, papers):
+    labels = json.loads((source / "library/label-definitions.json").read_text(encoding="utf-8"))
+    valid_ids = {paper["id"] for paper in papers}
+    valid_topics = {topic.strip() for paper in papers for topic in paper["topic"].split(";")}
+    used_slugs = set()
+    for label in labels:
+        slug = label["id"]
+        topics, ids = set(label["topics"]), set(label["papers"])
+        if (not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or slug in used_slugs
+                or topics - valid_topics or ids - valid_ids or not label["aliases"]
+                or not all(label[key].strip() for key in ("name", "purpose", "group"))):
+            raise ValueError(f"Invalid library label: {slug}")
+        used_slugs.add(slug)
+        members = [paper for paper in papers if paper["id"] in ids or
+                   topics.intersection(topic.strip() for topic in paper["topic"].split(";"))]
+        if not members:
+            raise ValueError(f"Library label has no papers: {slug}")
+        label["records"] = members
+    return labels
+
+
+def label_links(labels):
+    sections = defaultdict(list)
+    for label in labels:
+        sections[label["group"]].append(
+            f'<li><a href="labels/{label["id"]}/">'
+            f'<strong>{escape(label["name"])}</strong> <span>{len(label["records"])}편</span>'
+            f'<small>{escape(label["purpose"])}</small></a></li>'
+        )
+    return '<div class="library-labels">' + "\n".join(
+        f'<section><h3>{escape(group)}</h3><ul>{"".join(items)}</ul></section>'
+        for group, items in sections.items()
+    ) + '</div>'
+
+
+def paper_article(paper, labels, label_prefix):
+    fields = {key: escape(value) for key, value in paper.items()}
+    rank = fields["rank"]
+    tags = " ".join(
+        f'<a href="{label_prefix}{label["id"]}/">{escape(label["name"])}</a>' for label in labels
+    )
+    bibliographic = " · ".join(fields[key] for key in ("authors", "venue") if fields[key])
+    pdf_link = f' · <a href="{fields["pdf_source"]}">공개 PDF</a>' if fields["pdf_source"] else ""
+    review_sections = "".join(
+        f'              <dt>{label}</dt><dd>{fields[key]}</dd>\n'
+        for key, label in REVIEW_SECTIONS.items()
+    )
+    return (
+        '        <article class="journal-entry" data-entry '
+        f'id="{fields["id"]}" data-category="{fields["topic"]}" data-year="{fields["year"]}">\n'
+        f'          <p class="journal-meta"><span>{fields["topic"]}</span>'
+        f'<time datetime="{fields["year"]}">{fields["year"]}</time> · '
+        f'{rank}순위 · {fields["id"]} · {fields["priority"]}</p>\n'
+        f'          <h3><a href="{fields["primary_source"]}">{fields["title"]}</a></h3>\n'
+        f'          <p class="journal-meta">{bibliographic}{pdf_link}</p>\n'
+        f'          <p class="journal-summary">{fields["summary"]}</p>\n'
+        f'          <div class="paper-tags" aria-label="라벨">{tags}</div>\n'
+        '          <details class="paper-review">\n'
+        '            <summary>상세 요약</summary>\n'
+        '            <dl>\n'
+        f'{review_sections}'
+        '            </dl>\n'
+        f'            <p class="journal-meta">검토 근거 · {fields["basis"]} · '
+        f'<a href="{fields["source"]}">검토 자료</a></p>\n'
+        '          </details>\n'
+        '        </article>'
+    )
+
+
+def write_library_labels(source, destination, labels, labels_by_paper):
+    library = destination / "library"
+    template = (source / "library/label-page.html").read_text(encoding="utf-8")
+    (library / "label-page.html").unlink()
+    (library / "label-definitions.json").unlink()
+    index = []
+    for label in labels:
+        slug, records = label["id"], label["records"]
+        path = library / "labels" / slug
+        path.mkdir(parents=True)
+        meta = {key: label[key] for key in ("id", "name", "purpose", "group", "aliases")}
+        index.append(dict(meta, count=len(records), href=f"labels/{slug}/", json=f"labels/{slug}/index.json"))
+        items = [
+            dict({key: paper[key] for key in ("id", "title", "summary", "evidence", "primary_source")},
+                 year=int(paper["year"]), href=f"./#{paper['id']}", detail=f"../../papers/{paper['id']}.json")
+            for paper in records
+        ]
+        write_json(path / "index.json", dict(meta, papers=items))
+        page = template.replace("{{TITLE}}", escape(label["name"]))
+        page = page.replace("{{PURPOSE}}", escape(label["purpose"])).replace("{{COUNT}}", str(len(records)))
+        (path / "index.html").write_text(replace(page, "label-papers", "\n".join(
+            paper_article(paper, labels_by_paper[paper["id"]], "../") for paper in records
+        )), encoding="utf-8")
+
+    papers = {paper["id"]: paper for label in labels for paper in label["records"]}
+    detail_dir = library / "papers"
+    detail_dir.mkdir()
+    for paper_id, paper in papers.items():
+        write_json(detail_dir / f"{paper_id}.json", dict(
+            paper, labels=[label["id"] for label in labels_by_paper[paper_id]]
+        ))
+    write_json(library / "labels.json", {
+        "schema_version": 1,
+        "lookup": "Match a label by name, purpose or aliases. Open only its JSON index, then the detail JSON for relevant paper IDs. Resolve URLs relative to the JSON document that contains them.",
+        "paper_count": len(papers),
+        "labels": index,
+    })
+
+
+def write_json(path, content):
+    path.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def build(source, destination):
@@ -216,11 +318,12 @@ def build(source, destination):
     archive = replace(archive, "year-options", "\n".join(
         f'          <option value="{year}">{year}년</option>'
         for year in sorted({post["published"].year for post in posts}, reverse=True)))
-    library = render_library(source)
+    library, labels, labels_by_paper = render_library(source)
     copytree(source, destination)
     (destination / "index.html").write_text(home, encoding="utf-8")
     (destination / "journal/index.html").write_text(archive, encoding="utf-8")
     (destination / "library/index.html").write_text(library, encoding="utf-8")
+    write_library_labels(source, destination, labels, labels_by_paper)
 
 
 if __name__ == "__main__":
