@@ -1,2 +1,76 @@
 <!doctype html>
-<html lang="ko"><title>FINTOS</title></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="같은 기간과 비용 가정으로 국내 단타·ETF 배분·주식 모멘텀을 매수 후 보유와 공정하게 비교한 FINTOS 백테스트입니다.">
+  <meta name="fintos:summary" content="국내 주식 10종목과 ETF 2종목을 대상으로, 매수 후 보유 대비 단타·배분·가격 모멘텀의 수익률과 최대낙폭을 비교했습니다.">
+  <meta name="fintos:category" content="backtest">
+  <meta name="fintos:published" content="2026-12-04T00:36:00+09:00">
+  <title>단타와 ETF 배분은 매수 후 보유보다 나았나 | FINTOS</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#content">본문으로 이동</a>
+  <header class="shell top site-header">
+    <a class="brand" href="../../"><img src="../../assets/fintos-logo.webp" width="540" height="138" alt="FINTOS 홈"></a>
+    <nav aria-label="주요 메뉴"><a href="../../dataset/">데이터 설명서</a><a href="../">연구 보관함</a><a href="../../library/">도서관</a><a href="../../#artifacts">산출물</a><a href="../../#design-validation">설계와 검증</a></nav>
+  </header>
+  <main id="content" class="post dataset research-post" tabindex="-1"><article>
+    <a class="back" href="../">연구 보관함</a>
+    <h1>단타와 ETF 배분은 매수 후 보유보다 나았나</h1>
+    <p class="post-meta"><span class="tag">백테스트</span> <time datetime="2026-12-04">2026년 12월 4일</time></p>
+    <p class="lead">거래량 조건을 넣은 시초 범위 돌파와 ETF 장초 모멘텀은 같은 종목을 매수 후 보유했을 때보다 손실이 작았다. 단순 돌파는 보유보다 수익률이 낮았다. 일봉 ETF 추세 배분은 매수 후 보유보다 1.44%p 앞섰으며, 평가 기간 평균 투자 비중은 7.14%였다.</p>
+    <nav class="dataset-nav" aria-label="문서 목차">
+      <a href="#method">비교 기준</a><a href="#results">전략별 결과</a><a href="#regimes">시장 상황별 해석</a><a href="#reproduce">한계와 재현</a>
+    </nav>
+
+    <section id="method" aria-labelledby="method-title">
+      <h2 id="method-title">비교 기준</h2>
+      <p>평가 구간은 2026년 10월 26일~12월 2일이다. 매수 후 보유는 10월 26일 시가에 동일 비중으로 매수해 중간 리밸런싱 없이 12월 2일 종가에 청산했다. 주식 단타와 팩터는 동일한 10종목을, ETF 단타와 배분은 KODEX 200(069500)·KODEX 코스닥150(229200)을 사용했다. 현금 50% 혼합의 직접 비교군도 같은 현금 비중에서 시작해 그대로 보유했다.</p>
+      <p>일봉 전략은 같은 첫날 시가부터 새로 시작하고 기간 말에 청산했다. 이전 결과에서 포지션을 이월한 수치와 시작 시점의 기준이 달라졌다. 단타 25거래일의 매매 규칙과 손익은 기존과 동일하다. 11월 6일·19일·23일은 공통 분봉이 불완전해 단타에서는 주문이 없는 날로 처리했다. 매수 후 보유의 가치는 28거래일 모두 평가했다.</p>
+      <p>양쪽에 각각 5bp의 수수료·슬리피지를 적용하고 주식 매도에만 20bp를 추가했다. 현금 수익은 0%로 가정했다. 주 비교는 Yahoo 조정 일봉을 사용하고 Naver 일봉 가격으로 민감도를 확인했다. 누적 차이는 전략 수익률에서 기준 수익률을 뺀 값이다. 최대낙폭은 초기 자본을 포함한 일별 계좌가치 고점에서 이후 저점까지의 하락 폭이다.</p>
+      <p>주식 표본은 삼성전자, SK하이닉스, 현대차, 기아, NAVER, KB금융, 신한지주, 삼성바이오로직스, POSCO홀딩스, 삼성SDI다. 5분 돌파, 상대 거래량과 장초 모멘텀의 정의는 앞선 <a href="../2026-12-04-intraday-trading-research/">국내 단타 전략 연구</a>를 따른다. 장후반 모멘텀의 진입·청산은 분봉 제공 범위에 맞춰 14:20~14:50으로 설정했다.</p>
+    </section>
+
+    <section id="results" aria-labelledby="results-title">
+      <h2 id="results-title">매수 후 보유 대비 평가 결과</h2>
+      <div class="table-scroll" role="region" aria-label="전략별 순수익률과 매수 후 보유 대비 차이" tabindex="0">
+        <table>
+          <caption>기본 거래비용 차감 후. 양의 차이는 보유 기준보다 수익률이 높았음을 뜻한다.</caption>
+          <thead><tr><th scope="col">전략</th><th scope="col">전략 수익률</th><th scope="col">매수 후 보유</th><th scope="col">수익률 차이</th><th scope="col">최대낙폭 전략 / 보유</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">5분 시초 범위 돌파</th><td>-5.00%</td><td>-3.82%</td><td>-1.18%p</td><td>-7.72% / -16.74%</td></tr>
+            <tr><th scope="row">5분 돌파 + 상대 거래량</th><td>-2.11%</td><td>-3.82%</td><td>+1.71%p</td><td>-2.25% / -16.74%</td></tr>
+            <tr><th scope="row">ETF 장초 모멘텀 → 장후반 매수</th><td>-0.83%</td><td>-1.79%</td><td>+0.96%p</td><td>-1.30% / -20.93%</td></tr>
+            <tr><th scope="row">KODEX 200 단일 보유</th><td>-2.43%</td><td>-1.79%</td><td>-0.63%p</td><td>-23.42% / -20.93%</td></tr>
+            <tr><th scope="row">두 ETF 월간 동일 비중</th><td>-1.55%</td><td>-1.79%</td><td>+0.25%p</td><td>-20.84% / -20.93%</td></tr>
+            <tr><th scope="row">두 ETF + 현금 50% 월간 복원</th><td>-0.78%</td><td>-0.90%</td><td>+0.12%p</td><td>-10.81% / -10.85%</td></tr>
+            <tr><th scope="row">두 ETF 20일 추세 배분</th><td>-0.35%</td><td>-1.79%</td><td>+1.44%p</td><td>-0.93% / -20.93%</td></tr>
+            <tr><th scope="row">보통주 10종목 월간 동일 비중</th><td>-3.55%</td><td>-3.82%</td><td>+0.27%p</td><td>-16.40% / -16.74%</td></tr>
+            <tr><th scope="row">가격 모멘텀 상위 2종목</th><td>-4.09%</td><td>-3.82%</td><td>-0.27%p</td><td>-20.49% / -16.74%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>비교용으로 주식을 매일 09:15에 매수해 14:50에 청산하면 -14.00%, ETF 두 종목을 매일 14:20에 매수해 14:50에 청산하면 -5.66%였다. 이 비교군은 거래 시간을 맞춰 신호를 평가하는 데 쓰인다. 매수 후 보유와 현금은 전략에 자본을 배정할 때의 비교군이다. 이번 기간에는 세 단타 전략 모두 현금 0%보다 낮았다.</p>
+    </section>
+
+    <section id="regimes" aria-labelledby="regimes-title">
+      <h2 id="regimes-title">시장 상황별 해석</h2>
+      <ul>
+        <li><strong>장초 급변과 거래량 필터.</strong> 기본 돌파는 보유보다 1.18%p 뒤졌고, 거래량 필터는 1.71%p 앞섰다. 필터 사용 시 25거래일에 24건을 거래했고, 거래당 비용 전 평균 수익은 기본 돌파보다 낮았다. 전체 평가 달력의 평균 투자 비중은 8.57%였다. 보유 대비 손실 차이에는 현금으로 남긴 비중이 반영된다.</li>
+        <li><strong>ETF 장후반 매매.</strong> 장초 모멘텀 조건은 보유보다 0.96%p 앞섰으나 순수익률은 -0.83%였다. 비용 전 수익률은 +0.62%, 손익분기에 해당하는 왕복 비용은 약 4.25bp였다. 장초에 시장 ETF가 오르지 않은 날에 나온 이익은 거래 3건으로, 새 표본에서 확인할 가설이다.</li>
+        <li><strong>시장 노출 축소.</strong> 두 ETF의 매수 후 보유 낙폭은 -20.93%, 추세 배분은 -0.93%였다. 추세 전략의 평균 투자 비중이 7.14%였으므로 큰 낙폭 차이는 낮은 노출과 함께 해석한다. 현금 50%로 시작해 보유한 전략에 월간 리밸런싱을 추가한 효과는 +0.12%p였다.</li>
+        <li><strong>종목 선별.</strong> 가격 모멘텀 상위 2종목의 보유 대비 차이는 Yahoo 기준 -0.27%p, Naver 기준 +1.30%p로 방향이 달랐다. 두 원천에서 모두 순손실이 발생했고 낙폭도 10종목 보유보다 깊었다.</li>
+      </ul>
+    </section>
+
+    <section id="reproduce" aria-labelledby="reproduce-title">
+      <h2 id="reproduce-title">한계와 재현</h2>
+      <p>매수 후 보유는 야간과 연속한 하락에 노출된다. 단타와 추세 배분은 현금 비중과 노출 시간이 다르므로 단순 수익률 차이에는 신호 선별과 시장 노출 차이가 함께 들어 있다. 28거래일의 고정 관심 종목 표본에서는 상승장이나 장기 성과를 판단하기 어렵다. 주식 종가의 공급원 간 차이도 남아 있다. 다음 평가는 증권사 분봉·호가, 온전한 정규장과 새로운 시간 구간에서 체결과 노출을 맞춰 비교한다.</p>
+      <p>캐시한 일봉과 분봉으로 실행 스크립트를 돌리면 <code>buy_hold_comparison.json</code>이 생성된다. 같은 명령에 <code>--naver-daily</code>를 넣으면 일봉 원천 민감도를 재현할 수 있다. <a href="https://github.com/gugstockkg/knowledge_graph/blob/main/scripts/backtest_intraday_pilot.py">백테스트 실행 코드</a></p>
+    </section>
+  </article></main>
+  <footer class="shell top footer"><span>FINTOS</span><a href="https://github.com/gugstockkg/knowledge_graph">GitHub 저장소</a></footer>
+</body>
+</html>
